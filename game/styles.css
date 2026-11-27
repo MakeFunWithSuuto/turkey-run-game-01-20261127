@@ -56,9 +56,9 @@ html, body {
 /* HUD */
 .hud {
   position: absolute;
-  top: 12px;
-  left: 14px;
-  right: 14px;
+  top: 8px;
+  left: 12px;
+  right: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -68,19 +68,19 @@ html, body {
 
 .hud-left, .hud-right {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
 .hud-pill {
-  background: rgba(28, 17, 11, 0.86);
+  background: rgba(28, 17, 11, 0.88);
   border: 2px solid rgba(245, 185, 66, 0.55);
-  border-radius: 10px;
-  padding: 6px 12px;
+  border-radius: 9px;
+  padding: 4px 10px;
   display: flex;
   align-items: center;
-  gap: 7px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  gap: 6px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 
 .stage-pill {
@@ -162,16 +162,17 @@ html, body {
 /* Bottom Controls Bar */
 .controls-bar {
   position: absolute;
-  bottom: 10px;
+  bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(24, 14, 9, 0.8);
+  background: rgba(24, 14, 9, 0.86);
   border: 1px solid rgba(245, 185, 66, 0.35);
-  border-radius: 20px;
-  padding: 5px 16px;
+  border-radius: 16px;
+  padding: 3px 14px;
   display: flex;
-  gap: 16px;
-  font-size: 12px;
+  gap: 14px;
+  font-size: 11px;
+  white-space: nowrap;
   color: var(--muted);
   pointer-events: none;
   z-index: 10;
