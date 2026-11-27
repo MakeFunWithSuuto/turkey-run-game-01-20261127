@@ -274,8 +274,8 @@ export class GobbleGauntletGame {
       this.hazards.spawnKnife(735, 348, 880, 330, 340);
       this.hazards.ovens[0].state = 'BLAST';
       this.particles.spawnFeatherBurst(795, 365, 10);
-      this.particles.spawnCallout(815, 300, 'CLOSE CALL +120!', '#f9ca24');
-      this.particles.spawnCallout(690, 305, 'SPOTTED!', '#ff4757');
+      this.particles.spawnCallout(845, 290, 'CLOSE CALL +120!', '#f9ca24');
+      this.particles.spawnCallout(665, 305, 'SPOTTED!', '#ff4757');
       this.syncOverlays();
       this.updateHUD();
     } else if (shot === 'kitchen') {
@@ -301,15 +301,15 @@ export class GobbleGauntletGame {
       this.hazards.ovens[1].state = 'BLAST';
       this.hazards.ovens[2].state = 'BLAST';
       this.particles.spawnFeatherBurst(935, 360, 9);
-      this.particles.spawnCallout(955, 305, 'SPRINT TO WINDOW!', '#b8e994');
+      this.particles.spawnCallout(955, 295, 'SPRINT TO WINDOW!', '#b8e994');
       this.syncOverlays();
       this.updateHUD();
     } else if (shot === 'end') {
       this.loadStage(2, true);
-      this.score = 4120;
-      this.totalDistance = 4320;
-      this.hazards.closeCalls = 7;
-      this.finishRun(true);
+      this.score = 2640;
+      this.totalDistance = 3180;
+      this.hazards.closeCalls = 5;
+      this.finishRun(false);
     }
   }
 

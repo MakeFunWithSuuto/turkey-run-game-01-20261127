@@ -104,9 +104,17 @@ export class GameRenderer {
     ctx.fillStyle = '#14331e';
     ctx.font = '900 13px Trebuchet MS, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('EXIT', exit.x + exit.w / 2, exit.y + exit.h / 2 - 4);
-    ctx.font = '800 11px Trebuchet MS, sans-serif';
-    ctx.fillText(exit.label, exit.x + exit.w / 2, exit.y + exit.h / 2 + 14);
+    const cx = exit.x + exit.w / 2;
+    const cy = exit.y + exit.h / 2;
+    ctx.fillText('EXIT', cx, cy - 14);
+    ctx.font = '800 10px Trebuchet MS, sans-serif';
+    const words = exit.label.split(' ');
+    if (words.length >= 2) {
+      ctx.fillText(words[0], cx, cy + 4);
+      ctx.fillText(words.slice(1).join(' '), cx, cy + 18);
+    } else {
+      ctx.fillText(exit.label, cx, cy + 8);
+    }
     ctx.restore();
   }
 
@@ -166,16 +174,37 @@ export class GameRenderer {
       ctx.fill();
       ctx.stroke();
 
-      // Glowing oven window
+      // Glowing oven window with iron grate and flame tongues
       const hot = o.state === 'BLAST' ? 1 : o.state === 'TELEGRAPH' ? 0.65 : 0.28;
+      const wx = o.x + 12;
+      const wy = o.y + 18;
+      const ww = o.w - 24;
+      const wh = o.h - 30;
       ctx.fillStyle = `rgba(255, 107, 53, ${hot + Math.sin(time * 12) * 0.08})`;
-      ctx.fillRect(o.x + 12, o.y + 16, o.w - 24, o.h - 28);
+      ctx.fillRect(wx, wy, ww, wh);
+
+      // Oven grate bars
+      ctx.strokeStyle = 'rgba(30, 20, 18, 0.55)';
+      ctx.lineWidth = 2;
+      for (let gx = wx + 10; gx < wx + ww; gx += 12) {
+        ctx.beginPath();
+        ctx.moveTo(gx, wy);
+        ctx.lineTo(gx, wy + wh);
+        ctx.stroke();
+      }
+      // Control knobs
+      ctx.fillStyle = '#dfe6e9';
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.arc(o.x + 18 + k * 21, o.y + o.h - 6, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Label
       ctx.fillStyle = '#fdf3e7';
       ctx.font = '900 10px Trebuchet MS, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('375°F OVEN', o.x + o.w / 2, o.y + 12);
+      ctx.fillText('375°F OVEN', o.x + o.w / 2, o.y + 13);
       ctx.restore();
     }
   }
@@ -196,8 +225,18 @@ export class GameRenderer {
         ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 10);
         ctx.fill();
         ctx.stroke();
+        // Straw texture lines
+        ctx.strokeStyle = 'rgba(156, 107, 28, 0.45)';
+        ctx.lineWidth = 1.5;
+        for (let sy = obs.y + 12; sy < obs.y + obs.h - 8; sy += 12) {
+          ctx.beginPath();
+          ctx.moveTo(obs.x + 8, sy);
+          ctx.lineTo(obs.x + obs.w - 8, sy + 2);
+          ctx.stroke();
+        }
         // Twine bands
         ctx.strokeStyle = '#784421';
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(obs.x + obs.w * 0.3, obs.y);
         ctx.lineTo(obs.x + obs.w * 0.3, obs.y + obs.h);
@@ -245,6 +284,11 @@ export class GameRenderer {
     const ctx = this.ctx;
     for (const p of pumpkins) {
       ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(p.x + 3, p.y + p.r * 0.7, p.r, p.r * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = AUTUMN_PALETTE.pumpkinOrange;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -252,6 +296,13 @@ export class GameRenderer {
       ctx.strokeStyle = '#b9540e';
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // Pumpkin ribs
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, p.r * 0.48, p.r, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Stem
       ctx.fillStyle = '#2d6a4f';
       ctx.fillRect(p.x - 3, p.y - p.r - 5, 6, 8);
       ctx.restore();
