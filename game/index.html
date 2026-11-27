@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gobble Gauntlet: The Great Autumn Breakout</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23d35400'/><circle cx='16' cy='16' r='8' fill='%236e3b1e'/></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud-overlay" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-pill stage-pill">
+          <span class="hud-label">STAGE</span>
+          <span id="hud-stage" class="hud-value">1/3 FARMYARD</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">DIST</span>
+          <span id="hud-distance" class="hud-value">0m</span>
+        </div>
+        <div class="hud-pill combo-pill" id="hud-combo-wrap">
+          <span class="hud-label">COMBO</span>
+          <span id="hud-combo" class="hud-value">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-pill lives-pill">
+          <span class="hud-label">LIVES</span>
+          <span id="hud-lives" class="hud-hearts"></span>
+        </div>
+        <div class="hud-pill meter-pill">
+          <span class="hud-label">STAMINA</span>
+          <div class="meter-track"><div id="hud-stamina-bar" class="meter-fill"></div></div>
+        </div>
+        <div class="hud-pill status-pill" id="hud-stealth-pill">
+          <span id="hud-status-text">FREE</span>
+        </div>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound">SFX ON</button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Hint Bar -->
+    <div id="controls-bar" class="controls-bar hidden">
+      <span><b>WASD / Arrows</b> Move</span>
+      <span><b>SPACE</b> Flutter-Jump</span>
+      <span><b>SHIFT / R-Click</b> Dash</span>
+      <span><b>E / C</b> Hide</span>
+      <span><b>L-Click</b> Feather Decoy</span>
+      <span><b>R</b> Restart</span>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-overlay" class="modal-overlay">
+      <div class="title-card">
+        <div class="badge-autumn">THANKSGIVING BREAKOUT</div>
+        <h1 class="game-title">GOBBLE GAUNTLET</h1>
+        <p class="game-subtitle">The Great Autumn Breakout</p>
+        <p class="game-pitch">
+          Outsmart Farmer Clem, dodge flying carving knives and roaring cast-iron ovens,
+          hide in hay bales, and sprint from the Autumn Farmyard through the Kitchen to the Woods!
+        </p>
+        <div class="title-controls-grid">
+          <div class="ctrl-item"><kbd>WASD</kbd> Move</div>
+          <div class="ctrl-item"><kbd>SPACE</kbd> Flutter-Jump</div>
+          <div class="ctrl-item"><kbd>SHIFT</kbd> Dash-Sprint</div>
+          <div class="ctrl-item"><kbd>E</kbd> Hide in Cover</div>
+          <div class="ctrl-item"><kbd>CLICK</kbd> Feather Decoy</div>
+          <div class="ctrl-item"><kbd>ESC</kbd> Pause</div>
+        </div>
+        <div class="title-actions">
+          <button id="btn-play" class="primary-btn">START ESCAPE</button>
+          <div class="best-score-badge">BEST SCORE: <span id="title-best">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage Clear Overlay -->
+    <div id="stage-overlay" class="modal-overlay hidden">
+      <div class="result-card stage-clear-card">
+        <div class="badge-autumn">STAGE CLEARED!</div>
+        <h2 id="stage-clear-title">FARMYARD ESCAPED!</h2>
+        <p id="stage-clear-desc">Next up: The Barn &amp; Smokehouse — watch for patrolling lanterns!</p>
+        <div class="stats-row">
+          <div class="stat-box"><span class="stat-k">STAGE BONUS</span><span id="stage-bonus" class="stat-v">+500</span></div>
+          <div class="stat-box"><span class="stat-k">SCORE</span><span id="stage-score" class="stat-v">1250</span></div>
+        </div>
+        <button id="btn-next-stage" class="primary-btn">NEXT STAGE</button>
+      </div>
+    </div>
+
+    <!-- End Screen (Caught or Escaped) -->
+    <div id="end-overlay" class="modal-overlay hidden">
+      <div class="result-card" id="end-card">
+        <div class="badge-autumn" id="end-badge">THANKSGIVING DINNER</div>
+        <h2 id="end-title">CAUGHT BY THE FARMER!</h2>
+        <p id="end-subtitle">Farmer Clem preheated the roasting pan to 375°F.</p>
+        <div class="stats-row">
+          <div class="stat-box"><span class="stat-k">SCORE</span><span id="end-score" class="stat-v">0</span></div>
+          <div class="stat-box"><span class="stat-k">DISTANCE</span><span id="end-distance" class="stat-v">0m</span></div>
+          <div class="stat-box"><span class="stat-k">CLOSE CALLS</span><span id="end-closecalls" class="stat-v">0</span></div>
+          <div class="stat-box"><span class="stat-k">RANK</span><span id="end-rank" class="stat-v rank-val">B</span></div>
+        </div>
+        <div class="end-actions">
+          <button id="btn-restart" class="primary-btn">RUN AGAIN</button>
+          <button id="btn-title" class="secondary-btn">TITLE SCREEN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
