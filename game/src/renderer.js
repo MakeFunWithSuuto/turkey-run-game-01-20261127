@@ -90,27 +90,47 @@ export class GameRenderer {
     const ctx = this.ctx;
     const pulse = 0.75 + Math.sin(time * 5) * 0.25;
     ctx.save();
+    // Warm beckoning escape glow
     ctx.fillStyle = `rgba(106, 176, 76, ${0.22 + pulse * 0.22})`;
-    ctx.fillRect(exit.x - 16, exit.y - 10, exit.w + 20, exit.h + 20);
+    ctx.beginPath();
+    ctx.roundRect(exit.x - 14, exit.y - 10, exit.w + 22, exit.h + 20, 12);
+    ctx.fill();
 
-    ctx.fillStyle = '#2ecc71';
+    // Wooden gate / window frame
+    ctx.fillStyle = '#5c3317';
     ctx.strokeStyle = '#fef9e7';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.roundRect(exit.x, exit.y, exit.w, exit.h, 8);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#14331e';
+    // Inner sunlit escape portal
+    ctx.fillStyle = '#27ae60';
+    ctx.beginPath();
+    ctx.roundRect(exit.x + 6, exit.y + 6, exit.w - 12, exit.h - 12, 5);
+    ctx.fill();
+
+    // Cross-bars / window mullions
+    ctx.strokeStyle = 'rgba(254, 249, 231, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(exit.x + 6, exit.y + exit.h * 0.25);
+    ctx.lineTo(exit.x + exit.w - 6, exit.y + exit.h * 0.25);
+    ctx.moveTo(exit.x + 6, exit.y + exit.h * 0.75);
+    ctx.lineTo(exit.x + exit.w - 6, exit.y + exit.h * 0.75);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fdfaf3';
     ctx.font = '900 13px Trebuchet MS, sans-serif';
     ctx.textAlign = 'center';
     const cx = exit.x + exit.w / 2;
     const cy = exit.y + exit.h / 2;
-    ctx.fillText('EXIT', cx, cy - 14);
+    ctx.fillText('EXIT', cx, cy - 12);
     ctx.font = '800 10px Trebuchet MS, sans-serif';
     const words = exit.label.split(' ');
     if (words.length >= 2) {
-      ctx.fillText(words[0], cx, cy + 4);
+      ctx.fillText(words[0], cx, cy + 5);
       ctx.fillText(words.slice(1).join(' '), cx, cy + 18);
     } else {
       ctx.fillText(exit.label, cx, cy + 8);
@@ -255,25 +275,182 @@ export class GameRenderer {
         ctx.beginPath();
         ctx.arc(obs.x + obs.w / 2, obs.y + obs.h / 2, obs.w / 2 - 7, 0, Math.PI * 2);
         ctx.stroke();
-      } else if (obs.kind === 'island' || obs.kind === 'table') {
-        ctx.fillStyle = obs.kind === 'table' ? '#8d5524' : '#f1e4d1';
+      } else if (obs.kind === 'wagon') {
+        // Wooden farm wagon with spoked wheels, plank bed, and harvest cargo
+        ctx.fillStyle = '#3d2210';
+        const wheelPositions = [
+          [obs.x + 18, obs.y - 5],
+          [obs.x + obs.w - 18, obs.y - 5],
+          [obs.x + 18, obs.y + obs.h + 5],
+          [obs.x + obs.w - 18, obs.y + obs.h + 5],
+        ];
+        for (const [wx, wy] of wheelPositions) {
+          ctx.fillRect(wx - 11, wy - 4, 22, 8);
+        }
+        // Wagon tongue handle on the left
+        ctx.strokeStyle = '#5c3317';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(obs.x, obs.y + obs.h * 0.35);
+        ctx.lineTo(obs.x - 16, obs.y + obs.h * 0.5);
+        ctx.lineTo(obs.x, obs.y + obs.h * 0.65);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8b5226';
+        ctx.strokeStyle = '#4a250e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Horizontal wood planks
+        ctx.strokeStyle = 'rgba(58, 28, 10, 0.55)';
+        ctx.lineWidth = 1.5;
+        for (let py = obs.y + 16; py < obs.y + obs.h - 10; py += 16) {
+          ctx.beginPath();
+          ctx.moveTo(obs.x + 4, py);
+          ctx.lineTo(obs.x + obs.w - 4, py);
+          ctx.stroke();
+        }
+        // Iron corner straps
+        ctx.fillStyle = '#4a4e54';
+        ctx.fillRect(obs.x + 3, obs.y + 3, 10, 6);
+        ctx.fillRect(obs.x + obs.w - 13, obs.y + 3, 10, 6);
+        ctx.fillRect(obs.x + 3, obs.y + obs.h - 9, 10, 6);
+        ctx.fillRect(obs.x + obs.w - 13, obs.y + obs.h - 9, 10, 6);
+        // Harvest pumpkins in the wagon bed
+        ctx.fillStyle = '#e67e22';
+        ctx.beginPath();
+        ctx.arc(obs.x + 30, obs.y + obs.h * 0.48, 13, 0, Math.PI * 2);
+        ctx.arc(obs.x + 62, obs.y + obs.h * 0.56, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#2d6a4f';
+        ctx.fillRect(obs.x + 28, obs.y + obs.h * 0.48 - 15, 4, 5);
+        ctx.fillRect(obs.x + 60, obs.y + obs.h * 0.56 - 13, 4, 5);
+      } else if (obs.kind === 'fence') {
+        // Rustic split-rail wooden farm fence
+        ctx.fillStyle = '#7f4f24';
+        ctx.strokeStyle = '#3d1e0a';
+        ctx.lineWidth = 2.5;
+        // Two vertical rails
+        const railW = 14;
+        ctx.beginPath();
+        ctx.roundRect(obs.x + 8, obs.y + 4, railW, obs.h - 8, 4);
+        ctx.roundRect(obs.x + obs.w - 8 - railW, obs.y + 4, railW, obs.h - 8, 4);
+        ctx.fill();
+        ctx.stroke();
+        // Horizontal crossbars & posts
+        const postCount = 3;
+        for (let i = 0; i < postCount; i++) {
+          const py = obs.y + 12 + i * ((obs.h - 38) / (postCount - 1));
+          ctx.fillStyle = '#9c6644';
+          ctx.beginPath();
+          ctx.roundRect(obs.x + 2, py, obs.w - 4, 14, 3);
+          ctx.fill();
+          ctx.stroke();
+          // Post cap nails
+          ctx.fillStyle = '#2d2a2e';
+          ctx.beginPath();
+          ctx.arc(obs.x + 15, py + 7, 2, 0, Math.PI * 2);
+          ctx.arc(obs.x + obs.w - 15, py + 7, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (obs.kind === 'island') {
+        // Farmhouse kitchen butcher-block counter with cutting board, pie, and utensils
+        ctx.fillStyle = '#f5ead6';
         ctx.strokeStyle = '#5c3a21';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 8);
         ctx.fill();
         ctx.stroke();
-        if (obs.kind === 'table') {
-          ctx.fillStyle = '#c0392b';
-          ctx.fillRect(obs.x + 14, obs.y + 12, obs.w - 28, obs.h - 24);
-        }
-      } else {
+        // Inner counter bevel
+        ctx.strokeStyle = 'rgba(139, 90, 43, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(obs.x + 6, obs.y + 6, obs.w - 12, obs.h - 12);
+        // Wooden cutting board
+        ctx.fillStyle = '#c68b59';
+        ctx.strokeStyle = '#7f4f24';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(obs.x + 12, obs.y + 14, 38, obs.h - 28, 4);
+        ctx.fill();
+        ctx.stroke();
+        // Pumpkin pie or copper pot on right side
+        ctx.fillStyle = '#d35400';
+        ctx.beginPath();
+        ctx.arc(obs.x + obs.w - 28, obs.y + obs.h / 2, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#e0a96d';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        // Whipped cream dollop in center of pie
+        ctx.fillStyle = '#fff9ec';
+        ctx.beginPath();
+        ctx.arc(obs.x + obs.w - 28, obs.y + obs.h / 2, 5, 0, Math.PI * 2);
+        ctx.fill();
+        // Plaid autumn dish towel draped on corner
+        ctx.fillStyle = '#c0392b';
+        ctx.fillRect(obs.x + 56, obs.y + 10, 14, obs.h - 20);
+        ctx.fillStyle = 'rgba(249, 202, 36, 0.7)';
+        ctx.fillRect(obs.x + 61, obs.y + 10, 4, obs.h - 20);
+      } else if (obs.kind === 'table') {
+        // Thanksgiving banquet table with crimson tablecloth, gold runner, plates, and centerpiece
         ctx.fillStyle = '#7f4f24';
+        ctx.strokeStyle = '#4a250e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 8);
+        ctx.fill();
+        ctx.stroke();
+        // Crimson tablecloth
+        ctx.fillStyle = '#b03025';
+        ctx.beginPath();
+        ctx.roundRect(obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16, 5);
+        ctx.fill();
+        // Gold table runner
+        ctx.fillStyle = '#e6a832';
+        ctx.fillRect(obs.x + 10, obs.y + obs.h / 2 - 10, obs.w - 20, 20);
+        // Dinner plates
+        ctx.fillStyle = '#fdfaf3';
+        ctx.strokeStyle = '#d5c7b2';
+        ctx.lineWidth = 1.5;
+        const plateXs = [obs.x + 32, obs.x + obs.w - 32];
+        const plateYs = [obs.y + 24, obs.y + obs.h - 24];
+        for (const px of plateXs) {
+          for (const py of plateYs) {
+            ctx.beginPath();
+            ctx.arc(px, py, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+        // Serving platter centerpiece
+        ctx.fillStyle = '#dfe6e9';
+        ctx.strokeStyle = '#636e72';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(obs.x + obs.w / 2, obs.y + obs.h / 2, 22, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Wooden barn crate with diagonal bracing
+        ctx.fillStyle = '#8b5226';
         ctx.strokeStyle = '#4a2c16';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 6);
         ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#5c3317';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obs.x + 7, obs.y + 7, obs.w - 14, obs.h - 14);
+        ctx.beginPath();
+        ctx.moveTo(obs.x + 7, obs.y + 7);
+        ctx.lineTo(obs.x + obs.w - 7, obs.y + obs.h - 7);
+        ctx.moveTo(obs.x + obs.w - 7, obs.y + 7);
+        ctx.lineTo(obs.x + 7, obs.y + obs.h - 7);
         ctx.stroke();
       }
       ctx.restore();
